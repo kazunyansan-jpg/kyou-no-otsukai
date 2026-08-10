@@ -1,0 +1,832 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>今日のおつかい</title>
+<style>
+:root{
+  --bg:#f4efe5;
+  --paper:#fffdf8;
+  --card:#ffffff;
+  --main:#2f7d5b;
+  --main-dark:#245f46;
+  --accent:#fff2c9;
+  --soft:#eaf6ef;
+  --text:#2f2f2f;
+  --muted:#6b6b6b;
+  --border:#d9d9d9;
+  --danger:#b84040;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;
+  background:
+    radial-gradient(circle at top,#fffaf0 0,#f7f2e9 38%,var(--bg) 100%);
+  color:var(--text);
+}
+button{font:inherit}
+main{
+  width:min(100%,760px);
+  margin:0 auto;
+  padding:18px 16px calc(42px + env(safe-area-inset-bottom));
+  text-align:center;
+}
+h1{
+  margin:8px 0 4px;
+  color:var(--main-dark);
+  font-size:clamp(32px,8vw,48px);
+}
+.subtitle{
+  margin:0 0 14px;
+  color:var(--muted);
+  font-size:18px;
+}
+.card{
+  background:var(--card);
+  border-radius:20px;
+  padding:20px;
+  margin-top:16px;
+  box-shadow:0 6px 18px rgba(0,0,0,.08);
+}
+.hidden{display:none!important}
+.top-row{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.badge,.small-button{
+  border-radius:999px;
+  min-height:44px;
+  padding:8px 14px;
+  font-weight:700;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:var(--soft);
+}
+.small-button{
+  border:1px solid var(--border);
+  background:#fff;
+  color:var(--text);
+  cursor:pointer;
+}
+.message{
+  font-size:clamp(19px,5vw,25px);
+  line-height:1.7;
+  margin:16px 0;
+}
+.section-title{
+  font-size:24px;
+  margin:0 0 12px;
+}
+.difficulty-grid{
+  display:grid;
+  gap:12px;
+  margin-top:14px;
+}
+.difficulty-button,.choice-button,.action-button{
+  min-height:64px;
+  border-radius:14px;
+  font-weight:800;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+.difficulty-button,.choice-button{
+  border:2px solid var(--border);
+  background:#fff;
+  color:var(--text);
+  font-size:clamp(20px,5vw,24px);
+}
+.difficulty-button.selected,.choice-button.selected{
+  border-color:var(--main);
+  background:#dff3e8;
+  color:var(--main-dark);
+}
+.action-button{
+  width:100%;
+  margin-top:18px;
+  border:0;
+  background:var(--main);
+  color:#fff;
+  font-size:24px;
+}
+.action-button:hover,.action-button:focus{background:var(--main-dark)}
+.daily-note{
+  background:#f7f3ff;
+  border-radius:14px;
+  padding:14px;
+  font-size:19px;
+  line-height:1.6;
+}
+.envelope-wrap{
+  display:grid;
+  place-items:center;
+  gap:10px;
+  padding:18px 0 10px;
+  cursor:pointer;
+}
+.envelope{
+  font-size:92px;
+  filter:drop-shadow(0 8px 8px rgba(0,0,0,.12));
+  animation:float 2.4s ease-in-out infinite;
+}
+.envelope-label{
+  font-size:21px;
+  font-weight:800;
+  color:var(--main-dark);
+}
+.letter{
+  background:var(--paper);
+  border:1px solid #e7dfcf;
+  border-radius:14px;
+  padding:20px;
+  text-align:left;
+  font-size:clamp(18px,4.7vw,22px);
+  line-height:1.9;
+  box-shadow:inset 0 0 0 6px rgba(255,255,255,.55);
+  animation:openLetter .5s ease;
+}
+.letter p{margin:.4em 0 1em}
+.signature{
+  text-align:right;
+  margin-top:18px!important;
+  font-weight:700;
+}
+.theme-box{
+  background:#fff7d6;
+  border-radius:16px;
+  padding:16px;
+  margin-top:16px;
+  font-size:clamp(24px,6vw,34px);
+  font-weight:900;
+  line-height:1.5;
+}
+#readyCountdown{
+  min-height:180px;
+  display:grid;
+  place-items:center;
+  font-size:clamp(76px,22vw,132px);
+  font-weight:900;
+  color:var(--danger);
+}
+#memoryCountdown{
+  min-height:42px;
+  font-size:28px;
+  font-weight:800;
+  color:var(--danger);
+}
+#memoryList{
+  font-size:clamp(27px,7vw,36px);
+  line-height:1.85;
+  font-weight:900;
+}
+#cart{
+  display:grid;
+  gap:10px;
+  min-height:54px;
+}
+.cart-empty{
+  color:var(--muted);
+  font-size:19px;
+  padding:10px;
+}
+.cart-item{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:var(--accent);
+  border-radius:12px;
+  padding:10px 12px;
+  font-size:22px;
+  font-weight:800;
+}
+.remove-button{
+  width:48px;
+  min-width:48px;
+  height:48px;
+  border:0;
+  border-radius:50%;
+  background:var(--danger);
+  color:#fff;
+  font-size:28px;
+  font-weight:900;
+  cursor:pointer;
+}
+#choices{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+.result-score{
+  font-size:38px;
+  color:var(--main-dark);
+  margin:0 0 8px;
+}
+.result-text{
+  font-size:21px;
+  line-height:1.7;
+}
+.correct-list{
+  background:#eef8f2;
+  border-radius:12px;
+  padding:14px;
+  margin-top:14px;
+  font-size:20px;
+  line-height:1.7;
+}
+.thank-you{
+  background:var(--paper);
+  border:1px solid #e7dfcf;
+  border-radius:14px;
+  padding:18px;
+  margin-top:16px;
+  font-size:20px;
+  line-height:1.8;
+  text-align:left;
+}
+.celebration{
+  font-size:56px;
+  animation:bounce .8s ease;
+}
+.flower-garden{
+  font-size:34px;
+  line-height:1.5;
+  margin-top:10px;
+  word-break:break-word;
+}
+.footer-note{
+  margin-top:14px;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.6;
+}
+@keyframes float{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-8px)}
+}
+@keyframes openLetter{
+  from{opacity:0;transform:translateY(12px) scale(.98)}
+  to{opacity:1;transform:none}
+}
+@keyframes bounce{
+  0%{transform:scale(.6);opacity:0}
+  60%{transform:scale(1.16);opacity:1}
+  100%{transform:scale(1)}
+}
+@media(max-width:440px){
+  #choices{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>📮 今日のおつかい</h1>
+  <p class="subtitle">毎日届く、小さなお願い</p>
+
+  <div class="top-row">
+    <div id="streakBadge" class="badge">🌱 継続 0日</div>
+    <button id="soundButton" class="small-button" type="button">🔊 音あり</button>
+  </div>
+
+  <p id="message" class="message">難易度を選んでください。</p>
+
+  <section id="difficultyCard" class="card">
+    <div id="todayNote" class="daily-note"></div>
+
+    <h2 class="section-title">難易度を選ぶ</h2>
+    <div class="difficulty-grid">
+      <button class="difficulty-button" data-count="3" type="button">🟢 初級　3個</button>
+      <button class="difficulty-button selected" data-count="4" type="button">🟡 中級　4個</button>
+      <button class="difficulty-button" data-count="5" type="button">🟠 上級　5個</button>
+      <button class="difficulty-button" data-count="6" type="button">🔴 達人　6個</button>
+    </div>
+
+    <button id="mailButton" class="action-button" type="button">今日のお手紙を見る</button>
+  </section>
+
+  <section id="envelopeCard" class="card hidden">
+    <div id="envelopeArea" class="envelope-wrap" role="button" tabindex="0" aria-label="封筒を開く">
+      <div class="envelope">✉️</div>
+      <div class="envelope-label">封筒をタップしてください</div>
+    </div>
+
+    <div id="letterArea" class="hidden">
+      <div class="letter">
+        <p>こんにちは😊</p>
+        <p id="storyText"></p>
+        <p id="requestText">もしよかったら、お買い物を手伝ってもらえませんか？</p>
+        <p class="signature" id="senderText"></p>
+      </div>
+
+      <div id="previewTheme" class="theme-box"></div>
+      <button id="helpButton" class="action-button" type="button">お手伝いする</button>
+    </div>
+  </section>
+
+  <section id="readyCard" class="card hidden">
+    <div id="readyCountdown">3</div>
+  </section>
+
+  <section id="memoryCard" class="card hidden">
+    <div id="memoryTheme" class="theme-box"></div>
+    <p class="message">5秒間だけ覚えてください。</p>
+    <div id="memoryCountdown"></div>
+    <div id="memoryList"></div>
+  </section>
+
+  <section id="gameArea" class="hidden">
+    <section class="card">
+      <div id="selectionTheme" class="theme-box"></div>
+      <h2 class="section-title">🧺 選んだ商品</h2>
+      <div id="cart"></div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">覚えている商品を選んでください</h2>
+      <div id="choices"></div>
+      <button id="checkButton" class="action-button" type="button">答え合わせ</button>
+    </section>
+  </section>
+
+  <section id="resultCard" class="card hidden">
+    <div id="result"></div>
+    <button id="retryButton" class="action-button" type="button">次のお手紙を見る</button>
+  </section>
+
+  <p class="footer-note">
+    これは医療診断を目的としたものではなく、楽しみながら記憶や注意を使うためのゲームです。
+  </p>
+</main>
+
+<script>
+"use strict";
+
+const allItems = [
+  "牛乳","たまご","パン","バナナ","豆腐","お茶","りんご","コーヒー",
+  "ヨーグルト","みかん","ジュース","ハム","にんじん","玉ねぎ",
+  "じゃがいも","トマト","チーズ","納豆","大根","きゅうり","キャベツ",
+  "お肉","お米","みそ","ブロッコリー","ウインナー","いちご",
+  "カレールー","鮭","のり","レタス","きのこ","ねぎ","白菜","うどん",
+  "そうめん","アイス","せんべい","クッキー","梅干し","ツナ"
+];
+
+const stories = [
+  {
+    theme:"🍛 今日はカレーを作ります！",
+    story:"今日は孫が遊びに来ます。久しぶりなので、みんなが好きなカレーを作ろうと思っています。",
+    sender:"さちこ より",
+    items:["にんじん","玉ねぎ","じゃがいも","お肉","カレールー","牛乳"],
+    thanks:"おかげで夕食の準備ができました。にぎやかな食卓になりそうです。"
+  },
+  {
+    theme:"🍱 お弁当を作ります！",
+    story:"今日は天気がいいので、お花見へ出かけることにしました。",
+    sender:"はるこ より",
+    items:["お米","たまご","ウインナー","ブロッコリー","お茶","りんご"],
+    thanks:"おかげでお弁当ができました。桜の下で食べるのが楽しみです。"
+  },
+  {
+    theme:"🍲 温かい夕食を作ります！",
+    story:"外は雨で、少し肌寒いですね。今日は身体が温まる夕食にしようと思います。",
+    sender:"たけし より",
+    items:["豆腐","みそ","大根","玉ねぎ","お肉","ねぎ"],
+    thanks:"おかげで温かい夕食が作れそうです。今日はゆっくり過ごします。"
+  },
+  {
+    theme:"🍳 朝ごはんを作ります！",
+    story:"明日は少し早起きです。朝から元気が出るような朝ごはんを用意しておきたいと思います。",
+    sender:"みちこ より",
+    items:["パン","牛乳","たまご","バナナ","コーヒー","ヨーグルト"],
+    thanks:"おかげで朝の準備ができました。明日も気持ちよく始められそうです。"
+  },
+  {
+    theme:"🥗 サラダを作ります！",
+    story:"今日は少しさっぱりしたものが食べたい気分です。彩りのよいサラダを作ろうと思います。",
+    sender:"ゆうこ より",
+    items:["トマト","きゅうり","キャベツ","にんじん","チーズ","レタス"],
+    thanks:"おかげで色鮮やかなサラダができました。食卓が明るくなりました。"
+  },
+  {
+    theme:"🍓 おやつの買い物です！",
+    story:"午後に友人が遊びに来ます。お茶を飲みながら、ゆっくり話したいと思っています。",
+    sender:"ふみえ より",
+    items:["いちご","みかん","クッキー","せんべい","お茶","コーヒー"],
+    thanks:"おかげでお茶の準備ができました。楽しい時間になりそうです。"
+  },
+  {
+    theme:"🍙 おにぎりを作ります！",
+    story:"今日は少し遠くまで散歩に出かけます。途中で食べられるように、おにぎりを作ろうと思います。",
+    sender:"まさお より",
+    items:["お米","のり","鮭","梅干し","お茶","たまご"],
+    thanks:"おかげで出かける準備ができました。のんびり歩いてきます。"
+  },
+  {
+    theme:"🍜 うどんを作ります！",
+    story:"今日はあまり時間がありません。手早く作れて、ほっとするものにしようと思います。",
+    sender:"けいこ より",
+    items:["うどん","ねぎ","たまご","きのこ","お肉","白菜"],
+    thanks:"おかげですぐに夕食を作れました。温かいうちにいただきます。"
+  },
+  {
+    theme:"🌻 夏のお昼ごはんです！",
+    story:"暑い日が続いています。今日は涼しく食べられるものにしようと思います。",
+    sender:"あきら より",
+    items:["そうめん","きゅうり","トマト","お茶","ねぎ","ツナ"],
+    thanks:"おかげで涼しげなお昼ごはんになりました。少し元気が戻りそうです。"
+  },
+  {
+    theme:"🎉 家族の集まりの準備です！",
+    story:"今日は久しぶりに家族が集まります。みんなで食べられるものを少しずつ用意します。",
+    sender:"きよし より",
+    items:["お肉","お米","ジュース","りんご","チーズ","パン"],
+    thanks:"おかげで迎える準備ができました。みんなの顔を見るのが楽しみです。"
+  }
+];
+
+const dailyMessages = [
+  "今日も少しだけ、気軽に遊んでみましょう。",
+  "うまく思い出せなくても大丈夫。挑戦したことが大切です。",
+  "昨日よりできても、できなくても大丈夫。今日の一回に意味があります。",
+  "今日はどんなお手紙でしょう。ゆっくり開いてみましょう。",
+  "焦らず、自分のペースで楽しんでくださいね。"
+];
+
+const memorySeconds = 5;
+
+let answerCount = 4;
+let currentStory = null;
+let answer = [];
+let selected = [];
+let roundChoices = [];
+let soundEnabled = true;
+
+const $ = id => document.getElementById(id);
+const message = $("message");
+const difficultyCard = $("difficultyCard");
+const envelopeCard = $("envelopeCard");
+const envelopeArea = $("envelopeArea");
+const letterArea = $("letterArea");
+const storyText = $("storyText");
+const senderText = $("senderText");
+const previewTheme = $("previewTheme");
+const readyCard = $("readyCard");
+const readyCountdown = $("readyCountdown");
+const memoryCard = $("memoryCard");
+const memoryTheme = $("memoryTheme");
+const memoryCountdown = $("memoryCountdown");
+const memoryList = $("memoryList");
+const gameArea = $("gameArea");
+const selectionTheme = $("selectionTheme");
+const cart = $("cart");
+const choices = $("choices");
+const resultCard = $("resultCard");
+const result = $("result");
+const mailButton = $("mailButton");
+const helpButton = $("helpButton");
+const checkButton = $("checkButton");
+const retryButton = $("retryButton");
+const soundButton = $("soundButton");
+const streakBadge = $("streakBadge");
+const todayNote = $("todayNote");
+const difficultyButtons = document.querySelectorAll(".difficulty-button");
+
+function shuffle(array){
+  const copy = [...array];
+  for(let i = copy.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function dateString(date = new Date()){
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+}
+
+function yesterdayString(){
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return dateString(d);
+}
+
+function getStreak(){
+  return Number(localStorage.getItem("kyouNoOtsukaiStreak") || 0);
+}
+
+function updateStreakDisplay(){
+  const streak = getStreak();
+  const icon = streak >= 7 ? "🌸" : streak >= 3 ? "🌿" : "🌱";
+  streakBadge.textContent = `${icon} 継続 ${streak}日`;
+}
+
+function recordToday(){
+  const today = dateString();
+  const last = localStorage.getItem("kyouNoOtsukaiLastPlayed");
+  let streak = getStreak();
+
+  if(last === today) return;
+  streak = last === yesterdayString() ? streak + 1 : 1;
+
+  localStorage.setItem("kyouNoOtsukaiLastPlayed", today);
+  localStorage.setItem("kyouNoOtsukaiStreak", String(streak));
+  updateStreakDisplay();
+}
+
+function gardenFor(streak){
+  if(streak <= 0) return "🌱";
+  const sprouts = Math.max(1, Math.min(7, streak));
+  const flowers = Math.min(14, Math.floor(streak / 2));
+  return `${"🌱".repeat(sprouts)}${"🌸".repeat(flowers)}`;
+}
+
+function playTone(freq = 440, duration = .12, type = "sine"){
+  if(!soundEnabled) return;
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if(!AudioCtx) return;
+
+  const ctx = new AudioCtx();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = type;
+  osc.frequency.value = freq;
+  gain.gain.setValueAtTime(.07, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + duration);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + duration);
+}
+
+function playSuccess(){
+  playTone(523,.14);
+  setTimeout(()=>playTone(659,.14),140);
+  setTimeout(()=>playTone(784,.24),280);
+}
+
+function playSoft(){ playTone(392,.1); }
+
+difficultyButtons.forEach(button=>{
+  button.addEventListener("click",()=>{
+    difficultyButtons.forEach(b=>b.classList.remove("selected"));
+    button.classList.add("selected");
+    answerCount = Number(button.dataset.count);
+    playSoft();
+  });
+});
+
+soundButton.addEventListener("click",()=>{
+  soundEnabled = !soundEnabled;
+  soundButton.textContent = soundEnabled ? "🔊 音あり" : "🔇 音なし";
+  if(soundEnabled) playSoft();
+});
+
+function showStart(){
+  currentStory = null;
+  answer = [];
+  selected = [];
+  roundChoices = [];
+
+  difficultyCard.classList.remove("hidden");
+  envelopeCard.classList.add("hidden");
+  readyCard.classList.add("hidden");
+  memoryCard.classList.add("hidden");
+  gameArea.classList.add("hidden");
+  resultCard.classList.add("hidden");
+  envelopeArea.classList.remove("hidden");
+  letterArea.classList.add("hidden");
+
+  const dayIndex = new Date().getDate() % dailyMessages.length;
+  todayNote.textContent = `📅 ${dailyMessages[dayIndex]}`;
+  message.textContent = "難易度を選んでください。";
+  updateStreakDisplay();
+}
+
+function prepareLetter(){
+  currentStory = stories[Math.floor(Math.random() * stories.length)];
+  answer = shuffle(currentStory.items).slice(0, answerCount);
+  selected = [];
+
+  const decoys = shuffle(allItems.filter(item => !answer.includes(item)))
+    .slice(0, Math.max(8, answerCount + 4));
+
+  roundChoices = shuffle([...answer, ...decoys]);
+
+  difficultyCard.classList.add("hidden");
+  envelopeCard.classList.remove("hidden");
+  envelopeArea.classList.remove("hidden");
+  letterArea.classList.add("hidden");
+  message.textContent = "今日のお手紙が届いています。";
+}
+
+function openLetter(){
+  storyText.textContent = currentStory.story;
+  senderText.textContent = currentStory.sender;
+  previewTheme.textContent = currentStory.theme;
+
+  envelopeArea.classList.add("hidden");
+  letterArea.classList.remove("hidden");
+  message.textContent = "お願いを読んでみましょう。";
+  playTone(520,.14);
+}
+
+function beginCountdown(){
+  envelopeCard.classList.add("hidden");
+  readyCard.classList.remove("hidden");
+  message.textContent = "まもなく始まります。";
+
+  let count = 3;
+  readyCountdown.textContent = count;
+  playTone(440,.08);
+
+  const timer = setInterval(()=>{
+    count -= 1;
+
+    if(count > 0){
+      readyCountdown.textContent = count;
+      playTone(440,.08);
+      return;
+    }
+
+    clearInterval(timer);
+    readyCountdown.textContent = "スタート！";
+    playTone(660,.16);
+
+    setTimeout(()=>{
+      readyCard.classList.add("hidden");
+      showMemory();
+    },600);
+  },1000);
+}
+
+function showMemory(){
+  memoryCard.classList.remove("hidden");
+  memoryTheme.textContent = currentStory.theme;
+  memoryList.innerHTML = answer.map(item=>`<div>${item}</div>`).join("");
+  message.textContent = "買う商品を覚えてください。";
+
+  let remaining = memorySeconds;
+  memoryCountdown.textContent = `あと ${remaining} 秒`;
+
+  const timer = setInterval(()=>{
+    remaining -= 1;
+
+    if(remaining > 0){
+      memoryCountdown.textContent = `あと ${remaining} 秒`;
+      return;
+    }
+
+    clearInterval(timer);
+    showGame();
+  },1000);
+}
+
+function showGame(){
+  memoryCard.classList.add("hidden");
+  gameArea.classList.remove("hidden");
+  selectionTheme.textContent = currentStory.theme;
+  message.innerHTML = "覚えている商品を選んでください。<br>間違えても、かごの「×」で取り消せます。";
+  renderChoices();
+  renderCart();
+}
+
+function renderChoices(){
+  choices.innerHTML = "";
+
+  roundChoices.forEach(item=>{
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "choice-button";
+    button.textContent = item;
+
+    if(selected.includes(item)){
+      button.classList.add("selected");
+      button.textContent = `✓ ${item}`;
+    }
+
+    button.addEventListener("click",()=>addItem(item));
+    choices.appendChild(button);
+  });
+}
+
+function addItem(item){
+  if(selected.includes(item)) return;
+  selected.push(item);
+  playSoft();
+  renderChoices();
+  renderCart();
+}
+
+function removeItem(item){
+  selected = selected.filter(x=>x !== item);
+  playTone(300,.08);
+  renderChoices();
+  renderCart();
+}
+
+function renderCart(){
+  cart.innerHTML = "";
+
+  if(selected.length === 0){
+    cart.innerHTML = '<div class="cart-empty">まだ商品を選んでいません</div>';
+    return;
+  }
+
+  selected.forEach(item=>{
+    const row = document.createElement("div");
+    row.className = "cart-item";
+
+    const label = document.createElement("span");
+    label.textContent = item;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "remove-button";
+    removeButton.textContent = "×";
+    removeButton.setAttribute("aria-label", `${item}を取り消す`);
+    removeButton.addEventListener("click",()=>removeItem(item));
+
+    row.append(label, removeButton);
+    cart.appendChild(row);
+  });
+}
+
+function checkAnswer(){
+  const correct = selected.filter(item=>answer.includes(item));
+  const incorrect = selected.filter(item=>!answer.includes(item));
+  const missed = answer.filter(item=>!selected.includes(item));
+  const perfect = correct.length === answer.length && incorrect.length === 0;
+
+  gameArea.classList.add("hidden");
+  resultCard.classList.remove("hidden");
+
+  let encouragement = "";
+  if(perfect) encouragement = "全部思い出せました。すごいです！";
+  else if(correct.length >= Math.ceil(answer.length * .7)) encouragement = "よく思い出せましたね。";
+  else if(correct.length >= 1) encouragement = "思い出そうとした時間にも意味があります。";
+  else encouragement = "今日は挑戦できただけで十分です。";
+
+  recordToday();
+  const streak = getStreak();
+
+  if(perfect) playSuccess();
+  else playTone(494,.18);
+
+  result.innerHTML = `
+    <div class="celebration">${perfect ? "🎉✨" : "👏"}</div>
+    <h2 class="result-score">${correct.length} / ${answer.length} 正解</h2>
+
+    <p class="result-text"><strong>${encouragement}</strong></p>
+
+    <div class="thank-you">
+      <p>ありがとうございました😊</p>
+      <p>${currentStory.thanks}</p>
+      <p class="signature">${currentStory.sender}</p>
+    </div>
+
+    <div class="correct-list">
+      <strong>${currentStory.theme}</strong><br><br>
+      <strong>正解の商品</strong><br>
+      ${answer.join("・")}
+    </div>
+
+    ${incorrect.length ? `<p class="result-text">選んだ別の商品：${incorrect.join("・")}</p>` : ""}
+    ${missed.length ? `<p class="result-text">選ばなかった商品：${missed.join("・")}</p>` : ""}
+
+    <div class="daily-note">
+      🌼 今日で継続 ${streak}日です。<br>
+      続けたことに、ちゃんと意味があります。
+      <div class="flower-garden">${gardenFor(streak)}</div>
+    </div>
+  `;
+
+  message.textContent = "今日のおつかいが終わりました。";
+}
+
+mailButton.addEventListener("click", prepareLetter);
+envelopeArea.addEventListener("click", openLetter);
+envelopeArea.addEventListener("keydown", event=>{
+  if(event.key === "Enter" || event.key === " "){
+    event.preventDefault();
+    openLetter();
+  }
+});
+helpButton.addEventListener("click", beginCountdown);
+checkButton.addEventListener("click", checkAnswer);
+retryButton.addEventListener("click", showStart);
+
+showStart();
+</script>
+</body>
+</html>
